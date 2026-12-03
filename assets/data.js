@@ -1,0 +1,177 @@
+/* Destinations for the 2027 picker.
+   Money is in rupees, per person, at late-2026 prices (about Rs 95 to the US dollar).
+   fl   = typical return fare from Bengaluru
+   day  = [lean, comfy] daily spend: bed (twin share), food, getting around
+   ext  = [lean, comfy] one-off costs: internal travel, entry fees, the big activity
+   visa = visa or entry fees per person
+   sea  = Jan..Dec, 2 best time, 1 fine, 0 skip
+   Visa rules checked 3 Dec 2026. */
+window.PLACES = [
+  { id:"TH", name:"Thailand", flag:"🇹🇭", at:[100.5,13.75], days:8, hrs:"about 4 hours", fl:24000, day:[4500,9000], ext:[6000,14000], visa:0, ease:"none",
+    visaNote:"No visa for stays up to 30 days. Fill in the Thailand Digital Arrival Card online before you fly.",
+    sea:"222111110022", tags:["beach","food","city"],
+    line:"Islands, night markets and the easiest first trip abroad",
+    todo:["Island-hop Krabi, Koh Lanta or Koh Tao","Eat your way through Bangkok","Slow days in Chiang Mai and Pai","Dive or snorkel in the Andaman Sea"],
+    note:"September and October are the wettest months on most coasts." },
+
+  { id:"VN", name:"Vietnam", flag:"🇻🇳", at:[105.85,21.03], days:10, hrs:"about 5 hours", fl:30000, day:[4000,8000], ext:[8000,16000], visa:2400, ease:"online",
+    visaNote:"E-visa, 25 US dollars, valid up to 90 days. Apply on evisa.gov.vn about a week ahead; it takes roughly 3 working days.",
+    sea:"122211001221", tags:["food","culture","mountains","beach"],
+    line:"North-to-south by train, bowl of pho at every stop",
+    todo:["Overnight boat in Ha Long or Lan Ha Bay","Ride the Ha Giang loop","Lantern-lit evenings in Hoi An","Street food in Hanoi and Saigon"],
+    note:"The country is long: the north is cold in January while the south is beach weather." },
+
+  { id:"ID", name:"Bali, Indonesia", flag:"🇮🇩", at:[115.22,-8.65], days:9, hrs:"about 7 hours", fl:38000, day:[5000,10000], ext:[8000,15000], visa:3600, ease:"online",
+    visaNote:"Visa on arrival (or e-VOA online) for 500,000 rupiah, plus Bali's 150,000 rupiah tourist levy. Fill in the All Indonesia arrival card within 3 days of landing.",
+    sea:"001122222110", tags:["beach","culture","adventure"],
+    line:"Rice terraces, surf towns and a volcano at sunrise",
+    todo:["Sunrise hike up Mount Batur","Boat out to Nusa Penida","Ubud's temples and rice terraces","Surf lessons in Canggu or Uluwatu"],
+    note:"May to September is dry season and also the busiest." },
+
+  { id:"MY", name:"Malaysia", flag:"🇲🇾", at:[101.69,3.14], days:7, hrs:"about 4 hours", fl:22000, day:[4500,8500], ext:[6000,12000], visa:3500, ease:"online",
+    visaNote:"Changed for 2027: visa-free entry for Indians ends on 31 December 2026. From 1 January you need an eVISA from the official MyVISA portal before flying. The fee here is an estimate; confirm it on the portal.",
+    sea:"222112221112", tags:["city","food","beach"],
+    line:"Kuala Lumpur skyline, Penang food, Langkawi beaches",
+    todo:["Hawker food crawl in Penang","Langkawi cable car and beaches","Tea estates in Cameron Highlands","Dive the Perhentian Islands (April to September)"],
+    note:"West coast is best December to March; the east-coast islands open April to September." },
+
+  { id:"PH", name:"Philippines", flag:"🇵🇭", at:[119.4,11.2], days:10, hrs:"about 9 hours with a stop", fl:36000, day:[5000,9500], ext:[10000,18000], visa:0, ease:"none",
+    visaNote:"No visa for 14 days of tourism. It can't be extended, so keep the trip inside 14 days and carry your return ticket and hotel bookings.",
+    sea:"222210000012", tags:["beach","adventure"],
+    line:"Limestone lagoons and some of the clearest water in Asia",
+    todo:["Island-hop El Nido and Coron","Dive with thresher sharks at Malapascua","Canyoneering at Kawasan Falls, Cebu","Sandbars and surf in Siargao"],
+    note:"June to October is typhoon season." },
+
+  { id:"LK", name:"Sri Lanka", flag:"🇱🇰", at:[80.6,7.3], days:8, hrs:"about 1.5 hours", fl:16000, day:[4000,8000], ext:[5000,10000], visa:0, ease:"none",
+    visaNote:"The 30-day tourist ETA is free for Indians, but you still have to apply for it on eta.gov.lk before you fly.",
+    sea:"222101221002", tags:["beach","culture","wildlife","mountains"],
+    line:"Hill-country trains, leopards and surf, an hour away",
+    todo:["Kandy to Ella by train","Leopard safari in Yala","Whale watching off Mirissa","Climb Sigiriya at sunrise"],
+    note:"South and west coasts shine December to March; the east coast is best May to September." },
+
+  { id:"MV", name:"Maldives", flag:"🇲🇻", at:[73.51,4.17], days:5, hrs:"about 2 hours", fl:24000, day:[8000,22000], ext:[8000,20000], visa:0, ease:"none",
+    visaNote:"Free 30-day visa on arrival. Submit the IMUGA traveller declaration online before flying.",
+    sea:"222210010012", tags:["beach","adventure"],
+    line:"Overwater villas, or local islands at a third of the price",
+    todo:["Snorkel with manta rays and reef sharks","Sandbank picnic","A night or two in a water villa","Dive a house reef"],
+    note:"Lean price assumes guesthouses on local islands; comfortable assumes a resort on half board." },
+
+  { id:"NP", name:"Nepal", flag:"🇳🇵", at:[85.3,27.7], days:8, hrs:"about 3 hours", fl:20000, day:[3000,6500], ext:[5000,12000], visa:0, ease:"none",
+    visaNote:"No visa. A passport or voter ID is enough for Indian citizens.",
+    sea:"112210001221", tags:["mountains","adventure","culture"],
+    line:"Himalayan views from a lakeside cafe in Pokhara",
+    todo:["Short trek to Poon Hill or Mardi Himal","Paraglide over Phewa Lake","Old squares of Kathmandu and Bhaktapur","Rhinos in Chitwan"],
+    note:"October and November have the clearest mountain views." },
+
+  { id:"BT", name:"Bhutan", flag:"🇧🇹", at:[89.42,27.4], days:7, hrs:"about 6 hours with a stop", fl:30000, day:[5000,9500], ext:[6000,10000], visa:7200, ease:"none",
+    visaNote:"No visa, and the entry permit is free. Indians pay a Sustainable Development Fee of 1,200 rupees per person per night, which is the 7,200 shown here for 6 nights.",
+    sea:"112220001221", tags:["mountains","culture"],
+    line:"Cliffside monasteries and valleys with no traffic lights",
+    todo:["Hike to Tiger's Nest","Punakha Dzong and its suspension bridge","Dochula Pass on a clear morning","Hot-stone bath in Paro"],
+    note:"Spring brings rhododendrons, autumn brings festivals and clear skies." },
+
+  { id:"JP", name:"Japan", flag:"🇯🇵", at:[139.69,35.68], days:10, hrs:"about 10 hours", fl:62000, day:[8500,15000], ext:[22000,35000], visa:1300, ease:"embassy",
+    visaNote:"Tourist visa through VFS: 500 rupees fee plus about 800 service charge. You'll need bank statements, an itinerary and bookings. Allow 1 to 2 weeks.",
+    sea:"112220101221", tags:["city","food","culture","snow"],
+    line:"Cherry blossom, bullet trains and ramen at midnight",
+    todo:["Tokyo, Kyoto and Osaka by shinkansen","Deer in Nara, shrines in Kyoto","A night in a ryokan with an onsen","Mount Fuji from Kawaguchiko"],
+    note:"Late March to mid-April is cherry blossom and the priciest time; book early." },
+
+  { id:"KR", name:"South Korea", flag:"🇰🇷", at:[126.98,37.57], days:8, hrs:"about 11 hours with a stop", fl:52000, day:[7500,13000], ext:[12000,20000], visa:4700, ease:"embassy",
+    visaNote:"Tourist visa through the Korea visa centre: 3,600 rupees plus 1,100 centre charge. About 10 working days, with bank statements and bookings.",
+    sea:"111221002211", tags:["city","food","culture"],
+    line:"Palaces by day, barbecue and neon by night",
+    todo:["Seoul's palaces in a hanbok","Busan's beaches and fish market","Volcanic trails on Jeju","Cafe-hopping in Seongsu"],
+    note:"July and August are hot and rainy." },
+
+  { id:"KZ", name:"Kazakhstan", flag:"🇰🇿", at:[76.89,43.24], days:7, hrs:"about 8 hours with a stop", fl:42000, day:[5000,9000], ext:[8000,14000], visa:0, ease:"none",
+    visaNote:"No visa for stays up to 14 days.",
+    sea:"110122222101", tags:["mountains","adventure","snow","city"],
+    line:"Snow peaks and canyons 30 minutes from a cafe city",
+    todo:["Kolsai and Kaindy lakes","Charyn Canyon day trip","Cable car to Shymbulak","Big Almaty Lake"],
+    note:"Come December to February for skiing, May to September for lakes and hikes." },
+
+  { id:"UZ", name:"Uzbekistan", flag:"🇺🇿", at:[66.97,39.65], days:8, hrs:"about 7 hours with a stop", fl:40000, day:[4000,7500], ext:[7000,12000], visa:1900, ease:"online",
+    visaNote:"A 30-day visa-free regime for Indians was announced in August 2026, but reports differ on whether it is live for everyone yet. Until the embassy confirms, budget for the e-visa (about 20 US dollars).",
+    sea:"001221002210", tags:["culture","food"],
+    line:"Blue-tiled Silk Road cities linked by a fast train",
+    todo:["Registan in Samarkand at dusk","Wander old Bukhara","Walled city of Khiva","Plov and bazaars in Tashkent"],
+    note:"Summer is fiercely hot; spring and autumn are perfect." },
+
+  { id:"GE", name:"Georgia", flag:"🇬🇪", at:[44.79,41.72], days:8, hrs:"about 9 hours with a stop", fl:45000, day:[4500,8500], ext:[7000,12000], visa:3400, ease:"online",
+    visaNote:"E-visa, about 35 US dollars including verification. Travel insurance is mandatory. Carry printed bookings and proof of funds for the border check.",
+    sea:"110122112210", tags:["mountains","food","culture","snow"],
+    line:"Caucasus peaks, old wine cellars and cheese bread",
+    todo:["Kazbegi and the Gergeti church","Wine tasting in Kakheti","Tbilisi's old town and sulphur baths","Ski or paraglide in Gudauri"],
+    note:"May, June, September and October have the best weather." },
+
+  { id:"TR", name:"Turkey", flag:"🇹🇷", at:[32.5,39.6], days:10, hrs:"about 10 hours with a stop", fl:52000, day:[6000,11000], ext:[15000,30000], visa:14000, ease:"embassy",
+    visaNote:"Sticker visa through the visa centre, roughly 9,000 to 17,500 rupees depending on entries. If you already hold a valid Schengen, US or UK visa, the e-visa is about 4,500 instead.",
+    sea:"001221112210", tags:["culture","food","beach","city"],
+    line:"Balloons over Cappadocia and two continents in one city",
+    todo:["Hot-air balloon at sunrise","Istanbul's bazaars and Bosphorus ferry","Travertine pools of Pamukkale","Turquoise coast around Kas"],
+    note:"The balloon ride alone is about 15,000 to 20,000 rupees each." },
+
+  { id:"EG", name:"Egypt", flag:"🇪🇬", at:[31.24,30.04], days:8, hrs:"about 9 hours with a stop", fl:42000, day:[4500,8500], ext:[12000,22000], visa:3200, ease:"online",
+    visaNote:"Single-entry tourist visa, reported to rise to 33 US dollars from January 2027. Check with the embassy whether to apply online or in person.",
+    sea:"222100000122", tags:["culture","adventure","beach"],
+    line:"Pyramids, a slow boat on the Nile and Red Sea reefs",
+    todo:["Giza and the new Grand Egyptian Museum","Luxor to Aswan on the Nile","Valley of the Kings","Dive or snorkel at Dahab"],
+    note:"May to September is too hot for the temples." },
+
+  { id:"KE", name:"Kenya", flag:"🇰🇪", at:[36.82,-1.29], days:8, hrs:"about 9 hours with a stop", fl:48000, day:[6000,12000], ext:[45000,90000], visa:3300, ease:"online",
+    visaNote:"Electronic Travel Authorisation, about 34 US dollars, applied for online before flying. India asks for a yellow fever vaccination certificate on your return, so get the jab at least 10 days before you leave.",
+    sea:"221001222201", tags:["wildlife","adventure","beach"],
+    line:"The great migration, seen from an open jeep",
+    todo:["Three days in the Masai Mara","Elephants under Kilimanjaro at Amboseli","Flamingos at Lake Nakuru","Unwind on Diani Beach"],
+    note:"Most of the cost is the safari itself. The wildebeest migration peaks July to October." },
+
+  { id:"MU", name:"Mauritius", flag:"🇲🇺", at:[57.5,-20.16], days:7, hrs:"about 6 hours", fl:45000, day:[6500,12000], ext:[10000,18000], visa:0, ease:"none",
+    visaNote:"No visa fee; a visitor permit is stamped on arrival. Carry your return ticket and hotel booking.",
+    sea:"000121112221", tags:["beach","adventure"],
+    line:"Lagoons, volcanic peaks and a road trip that fits in a week",
+    todo:["Climb Le Morne","Catamaran to Ile aux Cerfs","Chamarel's seven-coloured earth","Swim with dolphins off Tamarin"],
+    note:"January to March is cyclone season." },
+
+  { id:"SC", name:"Seychelles", flag:"🇸🇨", at:[55.45,-4.62], days:6, hrs:"about 8 hours with a stop", fl:55000, day:[10000,20000], ext:[10000,20000], visa:1200, ease:"none",
+    visaNote:"No visa. You need a Travel Authorisation, applied for online before flying, for a small fee.",
+    sea:"111221111221", tags:["beach","wildlife"],
+    line:"Granite boulders on some of the best beaches on earth",
+    todo:["Cycle La Digue to Anse Source d'Argent","Giant tortoises on Curieuse","Vallee de Mai on Praslin","Snorkel Sainte Anne marine park"],
+    note:"April, May, October and November have the calmest seas." },
+
+  { id:"IT", name:"Italy", flag:"🇮🇹", at:[12.5,41.9], days:10, hrs:"about 11 hours with a stop", fl:62000, day:[10000,17000], ext:[15000,25000], visa:12500, ease:"embassy",
+    visaNote:"Schengen visa: 90 euros plus visa-centre charge and mandatory insurance. Appointments run out before summer, so apply 2 to 3 months ahead (you can apply up to 6 months early).",
+    sea:"001222102211", tags:["culture","food","city","beach"],
+    line:"Rome, Florence, the Amalfi coast and pasta twice a day",
+    todo:["Colosseum and the Vatican","Tuscan hill towns","Amalfi coast by ferry","Venice before the day-trippers arrive"],
+    note:"August is hot, crowded and expensive." },
+
+  { id:"GR", name:"Greece", flag:"🇬🇷", at:[23.73,37.98], days:9, hrs:"about 11 hours with a stop", fl:58000, day:[9000,16000], ext:[15000,25000], visa:12500, ease:"embassy",
+    visaNote:"Schengen visa: 90 euros plus visa-centre charge and mandatory insurance. Apply 2 to 3 months ahead.",
+    sea:"000122112200", tags:["beach","culture","food"],
+    line:"White villages, blue water and ferries between islands",
+    todo:["Sunset in Oia, Santorini","Beach-hop Milos or Naxos","Acropolis at opening time","Monasteries of Meteora"],
+    note:"Most islands shut down from November to March." },
+
+  { id:"CH", name:"Switzerland", flag:"🇨🇭", at:[8.54,47.37], days:8, hrs:"about 12 hours with a stop", fl:65000, day:[14000,24000], ext:[25000,40000], visa:12500, ease:"embassy",
+    visaNote:"Schengen visa: 90 euros plus visa-centre charge and mandatory insurance. Apply 2 to 3 months ahead.",
+    sea:"111012222101", tags:["mountains","snow","adventure"],
+    line:"Alpine trains, glacier lakes and paragliders over Interlaken",
+    todo:["Jungfraujoch or Schilthorn","Paraglide in Interlaken","Glacier Express panorama train","Lake Lucerne and Mount Rigi"],
+    note:"The most expensive place on this list; the Swiss Travel Pass is most of the extras." },
+
+  { id:"AU", name:"Australia", flag:"🇦🇺", at:[151.21,-33.87], days:12, hrs:"about 13 hours", fl:85000, day:[11000,19000], ext:[25000,40000], visa:13500, ease:"embassy",
+    visaNote:"Visitor visa (subclass 600), 200 Australian dollars, applied for online with bank statements. Biometrics may be requested. Allow 3 to 5 weeks.",
+    sea:"212221112221", tags:["city","beach","wildlife","adventure"],
+    line:"Sydney harbour, the Great Barrier Reef and a coastal drive",
+    todo:["Dive or snorkel the Great Barrier Reef","Great Ocean Road","Sydney's coastal walks","Kangaroos and koalas up close"],
+    note:"Seasons are flipped: December to February is summer and peak pricing." },
+
+  { id:"NZ", name:"New Zealand", flag:"🇳🇿", at:[170.5,-44.2], days:12, hrs:"about 18 hours with a stop", fl:95000, day:[11000,19000], ext:[30000,50000], visa:24000, ease:"embassy",
+    visaNote:"Visitor visa, roughly 22,000 to 26,000 rupees including the visitor levy and centre charges, applied for online. Allow 4 to 6 weeks.",
+    sea:"222101110122", tags:["mountains","adventure","snow"],
+    line:"A campervan, fjords and every adventure sport invented",
+    todo:["Milford Sound cruise","Bungee or skydive in Queenstown","Hike the Tongariro Crossing","Stargaze at Lake Tekapo"],
+    note:"December to March is summer. June to August is ski season." }
+];
