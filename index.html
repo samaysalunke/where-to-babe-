@@ -91,7 +91,23 @@ input[type=range]{width:100%;accent-color:var(--cobalt);height:44px;margin:0;tou
 .shared h2{font-size:1.15rem;font-weight:800;color:var(--rose-ink)}
 .shared ol{margin:0;padding-left:1.3em}
 .shared li{margin:2px 0}
-.shared .row-btns{display:flex;gap:8px;flex-wrap:wrap}
+.shared .row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.gsub{font-size:.92rem;color:var(--ink-2)}
+.whos{display:flex;flex-wrap:wrap;gap:6px}
+.who{display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:4px 6px 4px 12px;font-weight:600;font-size:.9rem;min-height:36px}
+.who.me{padding-right:12px}
+.who b{background:var(--rose);color:#fff;border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:.78rem;padding:0 6px}
+.who button{width:32px;height:32px;border-radius:50%;font-size:1.05rem;color:var(--ink-2)}
+.glist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.grow{width:100%;text-align:left;background:#fff;border-radius:var(--r-s);padding:10px 12px;display:grid;gap:4px}
+.gtop{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.gname{font-weight:800;font-size:1.05rem}
+.gcount{font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--paper);color:var(--ink-2);white-space:nowrap}
+.gcount.all{background:var(--rose);color:#fff}
+.gwho{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.88rem;color:var(--ink-2)}
+.gwho b{color:var(--ink);font-weight:700}
+.gmatch{font-size:.86rem;font-weight:700;color:#0B6B3E}
+.chip.solid{background:#128C4B;border-color:#128C4B;color:#fff;display:inline-flex;align-items:center;text-decoration:none}
 
 /* ---------- list ---------- */
 .list{display:grid;gap:12px}
@@ -188,6 +204,7 @@ tr.tot td{border-bottom:0;font-size:1.18rem;font-weight:800;padding-top:12px}
   .sh-head::before{display:none}
   .globe-wrap{width:min(100%,560px)}
   .list{grid-template-columns:1fr 1fr;gap:14px}
+  .glist{grid-template-columns:1fr 1fr}
   dialog{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:480px;border-radius:var(--r-l) 0 0 var(--r-l)}
   @keyframes up{from{transform:translateX(40px);opacity:0}}
   .toast{bottom:40px}
@@ -282,9 +299,9 @@ var $ = function(s){ return document.querySelector(s); };
 var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- state ---------- */
-var S = { month:-1, style:1, cap:900000, ease:null, vibe:null, picks:[], name:"" };
-try { var sv = JSON.parse(localStorage.getItem("trip2027")||"null"); if(sv){ S.picks = (sv.picks||[]).filter(function(p){return BY[p.id];}); S.name = sv.name||""; } } catch(e){}
-function save(){ try{ localStorage.setItem("trip2027", JSON.stringify({picks:S.picks,name:S.name})); }catch(e){} }
+var S = { month:-1, style:1, cap:900000, ease:null, vibe:null, picks:[], name:"", others:[] };
+try { var sv = JSON.parse(localStorage.getItem("trip2027")||"null"); if(sv){ S.picks = (sv.picks||[]).filter(function(p){return BY[p.id];}); S.name = sv.name||""; S.others = (sv.others||[]).map(function(l){ return {name:String(l.name||"Friend").slice(0,24), picks:(l.picks||[]).filter(function(p){return BY[p.id]&&p.m>=0&&p.m<12;})}; }).filter(function(l){return l.picks.length;}); } } catch(e){}
+function save(){ try{ localStorage.setItem("trip2027", JSON.stringify({picks:S.picks,name:S.name,others:S.others})); }catch(e){} }
 
 /* ---------- money ---------- */
 function sea(d,m){ return +d.sea[m]; }
@@ -420,9 +437,9 @@ $("#sheet").addEventListener("close",function(){ openId=null; sel=null; draw(); 
 
 /* ---------- wishlist sheet ---------- */
 function pickLine(p){ var d=BY[p.id]; return {d:d, t:cost(d,p.m,S.style).total}; }
+function codeOf(picks){ return picks.map(function(p){return p.id+p.m.toString(36);}).join(""); }
 function shareUrl(){
-  var code=S.picks.map(function(p){return p.id+p.m.toString(36);}).join("");
-  return location.origin+location.pathname+"#w="+code+(S.name?"~"+encodeURIComponent(S.name):"");
+  return location.origin+location.pathname+"#w="+codeOf(S.picks)+(S.name?"~"+encodeURIComponent(S.name):"");
 }
 function shareText(){
   var t=(S.name?S.name+"'s":"My")+" 2027 wishlist\n";
@@ -454,23 +471,74 @@ $("#wish").addEventListener("click",function(e){
   else if(b.id==="copy"){ var u=shareUrl();
     (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast("Link copied");},function(){ window.prompt("Copy this link",u); }); }
 });
-$("#wish").addEventListener("input",function(e){ if(e.target.id==="nm"){ S.name=e.target.value.trim(); save(); $("#wa").href="https://wa.me/?text="+encodeURIComponent(shareText()); } });
+$("#wish").addEventListener("input",function(e){ if(e.target.id==="nm"){ S.name=e.target.value.trim(); save(); renderGroup(); $("#wa").href="https://wa.me/?text="+encodeURIComponent(shareText()); } });
 
-/* ---------- shared list from a link ---------- */
-var sharedPicks=[];
+/* ---------- group view: everyone's lists together ---------- */
+function sameName(a,b){ return a.trim().toLowerCase()===b.trim().toLowerCase(); }
 function readShared(){
-  var m=/[#&]w=([A-Za-z0-9]*)(?:~([^&]*))?/.exec(location.hash); if(!m) return;
-  var code=m[1], who=""; try{ who=decodeURIComponent(m[2]||""); }catch(e){}
-  for(var i=0;i+2<code.length+0&&i<code.length;i+=3){ var id=code.slice(i,i+2), mo=parseInt(code[i+2],36); if(BY[id]&&mo>=0&&mo<12) sharedPicks.push({id:id,m:mo}); }
-  if(!sharedPicks.length) return;
-  var li=sharedPicks.map(function(p){ var x=pickLine(p); return '<li><b>'+x.d.flag+' '+esc(x.d.name)+'</b> in '+MONF[p.m]+', about '+short(x.t)+' for two</li>'; }).join("");
-  var el=$("#shared"); el.hidden=false;
-  el.innerHTML='<h2>'+(who?esc(who)+"'s wishlist":"A wishlist was sent to you")+'</h2><ol>'+li+'</ol><div class="row-btns"><button class="chip" id="adopt">Copy these into my wishlist</button><button class="chip" id="dismiss">Hide</button></div>';
-  el.addEventListener("click",function(e){
-    if(e.target.id==="adopt"){ sharedPicks.forEach(function(p){ if(pickIdx(p.id,p.m)<0) S.picks.push(p); }); save(); renderAll(); toast("Copied into your wishlist"); }
-    if(e.target.id==="dismiss"){ el.hidden=true; sharedPicks=[]; draw(); }
+  var re=/[#&]w=([A-Za-z0-9]*)(?:~([^&]*))?/g, m, inc=[];
+  while((m=re.exec(location.hash))){
+    var code=m[1], who="", picks=[]; try{ who=decodeURIComponent(m[2]||"").slice(0,24); }catch(e){}
+    for(var i=0;i+2<code.length;i+=3){ var id=code.slice(i,i+2), mo=parseInt(code[i+2],36); if(BY[id]&&mo>=0&&mo<12) picks.push({id:id,m:mo}); }
+    if(picks.length) inc.push({name:who,picks:picks});
+  }
+  if(!inc.length) return;
+  var added=[], anon=0;
+  inc.forEach(function(l){
+    if(!l.name){ anon++; l.name="Friend"+(anon>1?" "+anon:""); }
+    if(S.name && sameName(l.name,S.name)) return;           // my own list coming back in a group link
+    var k=-1; S.others.forEach(function(o,i){ if(sameName(o.name,l.name)) k=i; });
+    if(k>=0) S.others[k]=l; else S.others.push(l);
+    added.push(l.name);
   });
+  save();
+  try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+  if(added.length) setTimeout(function(){ toast("Added "+(added.length===1?added[0]+"'s picks":added.length+" lists")+" to the group view"); },900);
 }
+function everyone(){
+  var ppl=[]; if(S.picks.length) ppl.push({name:S.name||"You", me:true, picks:S.picks});
+  return ppl.concat(S.others);
+}
+function groupUrl(){
+  return location.origin+location.pathname+"#"+everyone().map(function(l){ return "w="+codeOf(l.picks)+"~"+encodeURIComponent(l.me?(S.name||"Someone"):l.name); }).join("&");
+}
+function groupRows(){
+  var ppl=everyone(), map={};
+  ppl.forEach(function(l){ l.picks.forEach(function(p){ var r=map[p.id]||(map[p.id]={d:BY[p.id],who:[]}); var w=null;
+    r.who.forEach(function(x){ if(x.l===l) w=x; }); if(!w){ w={l:l,ms:[]}; r.who.push(w); } if(w.ms.indexOf(p.m)<0) w.ms.push(p.m); }); });
+  var rows=Object.keys(map).map(function(k){ var r=map[k]; r.common=[];
+    if(r.who.length>1) for(var m=0;m<12;m++) if(r.who.every(function(w){return w.ms.indexOf(m)>=0;})) r.common.push(m);
+    return r; });
+  rows.sort(function(a,b){ return (b.who.length-a.who.length)||(b.common.length-a.common.length)||a.d.name.localeCompare(b.d.name); });
+  return {ppl:ppl,rows:rows};
+}
+function groupText(g){
+  var t="Our 2027 picks so far ("+g.ppl.map(function(l){return l.me?(S.name||"me"):l.name;}).join(", ")+")\n";
+  g.rows.slice(0,8).forEach(function(r){ t+="- "+r.d.name+": "+r.who.length+" of "+g.ppl.length+(r.common.length?", same month: "+r.common.map(function(m){return MONF[m];}).join(" or "):"")+"\n"; });
+  return t+"\n"+groupUrl();
+}
+function renderGroup(){
+  var el=$("#shared"); if(!S.others.length){ el.hidden=true; return; }
+  var g=groupRows(), n=g.ppl.length; el.hidden=false;
+  var chips=g.ppl.map(function(l){ return '<span class="who'+(l.me?" me":"")+'">'+esc(l.me?(S.name?S.name+" (you)":"You"):l.name)+' <b>'+l.picks.length+'</b>'+(l.me?"":'<button data-drop="'+esc(l.name)+'" aria-label="Remove '+esc(l.name)+'\'s list">×</button>')+'</span>'; }).join("");
+  var rows=g.rows.map(function(r){
+    var all=r.who.length===n && n>1;
+    var names=r.who.map(function(w){ return '<span><b>'+esc(w.l.me?"You":w.l.name)+'</b> '+w.ms.slice().sort(function(a,b){return a-b;}).map(function(m){return MON[m];}).join(", ")+'</span>'; }).join("");
+    return '<li><button class="grow" data-id="'+r.d.id+'"><span class="gtop"><span class="gname">'+r.d.flag+' '+esc(r.d.name)+'</span><span class="gcount'+(all?" all":"")+'">'+(all?"Everyone":r.who.length+" of "+n)+'</span></span>'+
+      '<span class="gwho">'+names+'</span>'+(r.common.length?'<span class="gmatch">Same month: '+r.common.map(function(m){return MONF[m];}).join(", ")+'</span>':'')+'</button></li>';
+  }).join("");
+  el.innerHTML='<h2>Everyone\'s picks</h2>'+
+    '<p class="gsub">'+(S.picks.length?"":"Your own list is empty, so this shows the others. Heart a few places to add yours. ")+'Places more of you picked come first.</p>'+
+    '<div class="whos">'+chips+'</div><ul class="glist">'+rows+'</ul>'+
+    '<div class="row-btns"><a class="chip solid" id="gwa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(groupText(g))+'">Send group view on WhatsApp</a><button class="chip" id="gcopy">Copy group link</button></div>';
+}
+$("#shared").addEventListener("click",function(e){
+  var d=e.target.closest("[data-drop]");
+  if(d){ S.others=S.others.filter(function(o){return o.name!==d.dataset.drop;}); save(); renderAll(); toast("Removed "+d.dataset.drop+"'s list"); return; }
+  if(e.target.closest("#gcopy")){ var u=groupUrl();
+    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast("Group link copied");},function(){ window.prompt("Copy this link",u); }); return; }
+  var g=e.target.closest(".grow"); if(g) openSheet(g.dataset.id);
+});
 
 /* ---------- globe ---------- */
 var cv=$("#globe"), ctx=cv.getContext("2d"), W=0, dpr=1;
@@ -511,7 +579,7 @@ function draw(){
   if(vis(HOME)){ ctx.beginPath(); ctx.arc(hp[0],hp[1],5,0,7); ctx.fillStyle="#171B5E"; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle="#fff"; ctx.stroke(); }
   P.forEach(function(d){
     if(!vis(d.at)) return; var p=proj(d.at), on=!!act[d.id], r0=S.month<0?2:sea(d,S.month);
-    var picked=pickIdx(d.id)>=0 || sharedPicks.some(function(s){return s.id===d.id;});
+    var picked=pickIdx(d.id)>=0 || S.others.some(function(l){return l.picks.some(function(s){return s.id===d.id;});});
     var ps=Math.max(0.6,Math.min(1,W/380)), rad = (!on?3.5 : (r0===2?7.5:r0===1?6:4.5))*ps;
     ctx.beginPath(); ctx.arc(p[0],p[1],rad,0,7);
     ctx.fillStyle = !on?"rgba(23,27,94,.25)" : picked?"#FF3D7F" : r0===2?"#FFB000" : r0===1?"#FFE2A0" : "#7C84D8";
@@ -569,7 +637,7 @@ function renderAll(){
   $("#legend").innerHTML = S.month<0
     ? '<span><i class="lg-best"></i>A place we could go</span><span><i class="lg-pick"></i>On the wishlist</span><span>Pick a month below to see what is in season</span>'
     : '<span><i class="lg-best"></i>Best in '+MONF[S.month]+'</span><span><i class="lg-fine"></i>Fine</span><span><i class="lg-skip"></i>Skip</span><span><i class="lg-pick"></i>On the wishlist</span>';
-  renderList();
+  renderList(); renderGroup();
   var n=S.picks.length; $("#bar").classList.toggle("show",n>0); $("#barCount").textContent="♥ "+n+(n===1?" pick":" picks");
   draw();
 }
