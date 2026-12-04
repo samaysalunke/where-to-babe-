@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Where to in 2027?</title>
-<meta name="description" content="24 places we can fly to from Mumbai in 2027, the best months for each, and what they would cost the two of us.">
+<meta name="description" content="24 places we can fly to from Mumbai in 2027. Swipe through them, pick your months, and send your wishlist.">
 <meta name="theme-color" content="#171B5E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -194,6 +194,10 @@ body.deck-on .bar{display:none}
 .dk-stack::after{left:28px;right:28px;bottom:-15px;opacity:.35}
 .dk-card{position:relative;z-index:1;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform}
 .dk-card:hover{outline-color:transparent}
+@keyframes nudge{0%,100%{transform:none}25%{transform:translateX(26px) rotate(2.5deg)}60%{transform:translateX(-18px) rotate(-1.8deg)}}
+.dk-card.nudge{animation:nudge 1.1s ease-in-out .5s 1}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+.popit{animation:pop .35s ease-out 1}
 .dk-card.anim{transition:transform .28s ease-out,opacity .28s}
 .dk-card .open{cursor:inherit;padding:20px 20px 18px;gap:16px}
 .dk-card .flag{width:60px;height:60px;font-size:2rem} .dk-card .p-name{font-size:1.6rem} .dk-card .p-line{font-size:1rem}
@@ -474,7 +478,8 @@ function pickIdx(id,m){ for(var i=0;i<S.picks.length;i++) if(S.picks[i].id===id 
 function togglePick(id,m){
   var i=pickIdx(id,m);
   if(i>=0){ S.picks.splice(i,1); toast("Removed "+BY[id].name+" in "+MONF[m]); }
-  else { S.picks.push({id:id,m:m}); toast("Added "+BY[id].name+" in "+MONF[m]); }
+  else { S.picks.push({id:id,m:m}); toast("Added "+BY[id].name+" in "+MONF[m]); try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){}
+    setTimeout(function(){ document.querySelectorAll("#barBtn,#dkWish").forEach(function(el){ el.classList.remove("popit"); void el.offsetWidth; el.classList.add("popit"); }); },30); }
   save(); renderAll();
 }
 function monthsOf(id){ return S.picks.filter(function(p){return p.id===id;}).map(function(p){return p.m;}).sort(function(a,b){return a-b;}); }
@@ -607,10 +612,11 @@ function renderDeck(){
       '<span class="dk-tag yes" aria-hidden="true">Want to go</span><span class="dk-tag no" aria-hidden="true">Skip</span>'+
       '<div class="open">'+passHTML(x,true)+'</div></article></div>'+
     '<div class="dk-btns"><button class="dk-skip" id="dkSkip">Skip</button><button class="dk-info" id="dkInfo">Details</button><button class="dk-want" id="dkWant">♥ Want to go</button></div>'+
-    '<p class="dk-hint">Swipe right if you want to go, left to skip.</p>';
+    '<p class="dk-hint">Swipe right if you want to go, left to skip. Arrow keys work too.</p>';
   bindSwipe($("#dkCard"));
+  if(!nudged && !reduce){ nudged=true; var seen=false; try{ seen=!!localStorage.getItem("trip2027nudge"); localStorage.setItem("trip2027nudge","1"); }catch(e){} if(!seen) $("#dkCard").classList.add("nudge"); }
 }
-var deckPending=null;
+var deckPending=null, nudged=false;
 function deckFly(dir,then){ var c=$("#dkCard"); if(!c||reduce){ then(); return; } c.classList.add("anim"); c.style.transform="translateX("+(dir*520)+"px) rotate("+(dir*18)+"deg)"; c.style.opacity="0"; setTimeout(then,240); }
 function deckSkip(){ var c=$("#dkCard"); if(!c) return; var id=c.dataset.id; deckFly(-1,function(){ S.skip[id]=1; renderDeck(); }); }
 function deckWant(){ var c=$("#dkCard"); if(!c) return; deckPending=c.dataset.id; c.classList.add("anim"); c.style.transform=""; openPick(c.dataset.id,+c.dataset.m); }
@@ -633,6 +639,11 @@ $("#deck").addEventListener("click",function(e){
   else if(e.target.closest("#dkList")) setView("list");
 });
 $("#mpick").addEventListener("close",function(){ deckPending=null; if(S.view==="deck") renderDeck(); });
+
+document.addEventListener("keydown",function(e){
+  if(S.view!=="deck" || document.querySelector("dialog[open]") || /INPUT|SELECT|TEXTAREA/.test((e.target.tagName||""))) return;
+  if(e.key==="ArrowRight"){ e.preventDefault(); deckWant(); } else if(e.key==="ArrowLeft"){ e.preventDefault(); deckSkip(); }
+});
 
 /* ---------- calendar wall ---------- */
 function renderCal(){
@@ -715,6 +726,7 @@ $("#wish").addEventListener("click",function(e){
   else if(b.id==="copy"){ var u=shareUrl();
     (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast("Link copied");},function(){ window.prompt("Copy this link",u); }); }
 });
+$("#wish").addEventListener("click",function(e){ var a=e.target.closest("#wa"); if(a && !S.name){ e.preventDefault(); var n=$("#nm"); n.focus(); n.scrollIntoView({block:"center"}); toast("Add your name first, so the list is labelled"); } },true);
 $("#wish").addEventListener("change",function(e){ var sl=e.target.closest("select[data-mi]"); if(!sl) return;
   var i=+sl.dataset.mi, p=S.picks[i], m=+sl.value; if(pickIdx(p.id,m)>=0){ S.picks.splice(i,1); } else p.m=m;
   save(); renderAll(); renderWish(); toast(BY[p.id].name+" set to "+MONF[m]); });
