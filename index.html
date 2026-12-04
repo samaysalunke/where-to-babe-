@@ -223,6 +223,16 @@ tr.tot td{border-bottom:0;font-size:1.18rem;font-weight:800;padding-top:12px}
 .yrl b i{display:block;width:26px;height:6px;border-radius:3px;margin-top:5px;background:var(--skip)}
 .yrl .s2 b i{background:var(--gold)} .yrl .s1 b i{background:var(--gold-pale)}
 .yrl li.cur{background:var(--paper);border-radius:var(--r-s);padding-inline:8px;margin-inline:-8px;border-bottom-color:transparent}
+.p-when{display:inline-flex;align-items:center;gap:6px;justify-self:start;background:#FFE4EE;color:var(--rose-ink);font-weight:800;font-size:.86rem;padding:6px 12px;border-radius:999px}
+.mp-hi{background:var(--paper);border-radius:var(--r-s);padding:12px 14px;font-size:.95rem;min-height:4.6em}
+.mp-hi b{display:block;font-size:.82rem;margin-bottom:2px}
+.linkbtn{min-height:44px;font-weight:700;color:var(--cobalt);text-decoration:underline;text-underline-offset:3px;justify-self:center}
+.done{width:100%;min-height:54px;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;font-size:1.05rem}
+.wl select{font:inherit;font-weight:700;font-size:.9rem;color:var(--ink);border:1.5px solid var(--line);border-radius:999px;background:#fff;padding:6px 10px;margin-top:5px;min-height:36px;max-width:100%}
+.bym{display:grid;gap:6px}
+.bym h3{margin:0 0 2px}
+.bym p{display:grid;grid-template-columns:86px 1fr;gap:10px;font-size:.95rem;padding:8px 12px;background:#FFF4D6;border-radius:var(--r-s)}
+.bym p b{font-weight:800}
 .wl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .wl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--paper);border-radius:var(--r-s);padding:10px 12px}
 .wl .n{width:26px;height:26px;border-radius:50%;background:var(--rose);color:#fff;font-weight:800;font-size:.85rem;display:grid;place-items:center}
@@ -332,6 +342,7 @@ tr.tot td{border-bottom:0;font-size:1.18rem;font-weight:800;padding-top:12px}
 
 <dialog id="sheet" aria-labelledby="shName"></dialog>
 <dialog id="wish" aria-labelledby="wlTitle"></dialog>
+<dialog id="mpick" aria-labelledby="mpTitle"></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="assets/d3.min.js"></script>
@@ -391,6 +402,8 @@ function togglePick(id,m){
   else { S.picks.push({id:id,m:m}); toast("Added "+BY[id].name+" in "+MONF[m]); }
   save(); renderAll();
 }
+function monthsOf(id){ return S.picks.filter(function(p){return p.id===id;}).map(function(p){return p.m;}).sort(function(a,b){return a-b;}); }
+function byMonth(){ var out=[]; for(var m=0;m<12;m++){ var n=S.picks.filter(function(p){return p.m===m;}).map(function(p){return BY[p.id].name;}); if(n.length) out.push([m,n]); } return out; }
 var tT; function toast(t){ var el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(tT); tT=setTimeout(function(){el.classList.remove("show");},2200); }
 
 /* ---------- controls ---------- */
@@ -432,6 +445,7 @@ function renderList(){
         '<span class="p-top"><span class="flag" aria-hidden="true">'+d.flag+'</span><span><span class="p-name">'+esc(d.name)+'</span><span class="p-line">'+esc(d.line)+'</span></span></span>'+
         '<span class="yrbar" aria-hidden="true">'+strip+'</span>'+
         (MO[d.id]?'<span class="p-hi s'+hr+'"><b>'+lab+'</b><span>'+esc(MO[d.id][hm])+'</span></span>':'')+
+        (picked?'<span class="p-when">♥ '+monthsOf(d.id).map(function(m){return MON[m];}).join(", ")+'</span>':'')+
         '<span class="p-foot"><span class="price">'+short(x.c.total)+' <small>for two, '+d.days+' days</small></span><span class="badge b-'+d.ease+'"><span class="dot d-'+d.ease+'"></span>'+EASE[d.ease]+'</span></span>'+
       '</button>'+
       '<button class="heart" data-id="'+d.id+'" data-m="'+x.m+'" aria-pressed="'+picked+'" aria-label="'+(picked?"Remove ":"Add ")+esc(d.name)+(picked?" from":" to")+' wishlist">'+HEART+'</button>'+
@@ -445,10 +459,7 @@ function renderList(){
 $("#list").addEventListener("click",function(e){
   if(e.target.closest("#reset")){ S.ease=S.vibe=null; S.cap=900000; $("#cap").value=900000; renderAll(); return; }
   var h=e.target.closest(".heart");
-  if(h){ var id=h.dataset.id, i=pickIdx(id);
-    if(i>=0){ var m0=S.picks[i].m; S.picks=S.picks.filter(function(p){return p.id!==id;}); save(); toast("Removed "+BY[id].name); renderAll(); void m0; }
-    else togglePick(id,+h.dataset.m);
-    return; }
+  if(h){ openPick(h.dataset.id,+h.dataset.m); return; }
   var o=e.target.closest(".open"); if(o) openSheet(o.dataset.id);
 });
 
@@ -494,6 +505,26 @@ $("#sheet").addEventListener("click",function(e){
 });
 $("#sheet").addEventListener("close",function(){ openId=null; sel=null; draw(); });
 
+/* ---------- month picker (from the heart) ---------- */
+var pickId=null, pickM=0;
+function openPick(id,m){ pickId=id; var mine=monthsOf(id); pickM = mine.length?mine[0]:m; renderPick(); var dl=$("#mpick"); if(!dl.open) dl.showModal(); }
+function renderPick(){
+  var d=BY[pickId], grid="", mine=monthsOf(pickId);
+  for(var m=0;m<12;m++){ var t=cost(d,m,S.style).total, r=sea(d,m), on=mine.indexOf(m)>=0;
+    grid+='<button class="mcell s'+r+(on?" wish":"")+'" data-m="'+m+'" aria-pressed="'+on+'" aria-label="'+MONF[m]+', '+VERD[r]+', about '+short(t)+(on?", on your wishlist":"")+'"><strong>'+MON[m]+'</strong><span>'+short(t).replace(" lakh","L")+'</span><em>'+["Skip","Fine","Best"][r]+'</em></button>'; }
+  $("#mpick").innerHTML=
+   '<div class="sh-head"><div><h2 id="mpTitle">When for '+d.flag+' '+esc(d.name)+'?</h2><p>Tap the months you\'d like to go. Pick more than one if you\'re flexible.</p></div><button class="x" data-close aria-label="Close">×</button></div>'+
+   '<div class="sh-body"><div class="mgrid">'+grid+'</div>'+
+    (MO[d.id]?'<p class="mp-hi" aria-live="polite"><b>'+MONF[pickM]+', '+VERD[sea(d,pickM)].toLowerCase()+'</b>'+esc(MO[d.id][pickM])+'</p>':'')+
+    '<button class="done" data-close>'+(mine.length?"Done: "+mine.map(function(m){return MON[m];}).join(", "):"Not now")+'</button>'+
+    '<button class="linkbtn" id="mpMore">See costs and details</button></div>';
+}
+$("#mpick").addEventListener("click",function(e){
+  if(e.target===this||e.target.closest("[data-close]")){ this.close(); return; }
+  var mc=e.target.closest(".mcell"); if(mc){ pickM=+mc.dataset.m; togglePick(pickId,pickM); renderPick(); return; }
+  if(e.target.closest("#mpMore")){ var id=pickId; this.close(); openSheet(id); }
+});
+
 /* ---------- wishlist sheet ---------- */
 function pickLine(p){ var d=BY[p.id]; return {d:d, t:cost(d,p.m,S.style).total}; }
 function codeOf(picks){ return picks.map(function(p){return p.id+p.m.toString(36);}).join(""); }
@@ -503,19 +534,21 @@ function shareUrl(){
 function shareText(){
   var t=(S.name?S.name+"'s":"My")+" 2027 wishlist\n";
   S.picks.forEach(function(p,i){ var x=pickLine(p); t+=(i+1)+". "+x.d.name+" in "+MONF[p.m]+" (about "+short(x.t)+" for two)\n"; });
+  var bm=byMonth(); if(S.picks.length>1){ t+="\nBy month:\n"; bm.forEach(function(x){ t+=MONF[x[0]]+": "+x[1].join(", ")+"\n"; }); }
   return t+"\n"+shareUrl();
 }
 function openWish(){ renderWish(); var w=$("#wish"); if(!w.open) w.showModal(); }
 function renderWish(){
   var li="";
   S.picks.forEach(function(p,i){ var x=pickLine(p);
-    li+='<li><span class="n">'+(i+1)+'</span><span><b>'+x.d.flag+' '+esc(x.d.name)+'</b><small>'+MONF[p.m]+', about '+short(x.t)+' for two</small></span>'+
+    li+='<li><span class="n">'+(i+1)+'</span><span><b>'+x.d.flag+' '+esc(x.d.name)+'</b><small>About '+short(x.t)+' for two</small><select data-mi="'+i+'" aria-label="Month for '+esc(x.d.name)+'">'+MONF.map(function(n,m){return '<option value="'+m+'"'+(m===p.m?" selected":"")+'>'+n+(sea(x.d,m)===2?" (best)":sea(x.d,m)===0?" (skip)":"")+'</option>';}).join("")+'</select></span>'+
         '<span class="mv"><button data-up="'+i+'" aria-label="Move '+esc(x.d.name)+' up"'+(i===0?" disabled":"")+'>↑</button><button data-rm="'+i+'" aria-label="Remove '+esc(x.d.name)+'">×</button></span></li>';
   });
   $("#wish").innerHTML=
-   '<div class="sh-head"><div><h2 id="wlTitle">Your wishlist</h2><p>'+(S.picks.length?"Put your favourite on top, then send it.":"Nothing here yet.")+'</p></div><button class="x" data-close aria-label="Close">×</button></div>'+
+   '<div class="sh-head"><div><h2 id="wlTitle">Your wishlist</h2><p>'+(S.picks.length?"Favourite on top. Change a month here if you need to.":"Nothing here yet.")+'</p></div><button class="x" data-close aria-label="Close">×</button></div>'+
    '<div class="sh-body">'+
     (S.picks.length?'<ol class="wl">'+li+'</ol>'+
+     '<div class="bym"><h3>Your year</h3>'+byMonth().map(function(x){return '<p><b>'+MONF[x[0]]+'</b><span>'+x[1].map(esc).join(", ")+'</span></p>';}).join("")+'</div>'+
      '<label class="field">Your name<input id="nm" maxlength="24" autocomplete="given-name" placeholder="So I know whose list this is" value="'+esc(S.name)+'"></label>'+
      '<div class="act"><a class="wa" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="ghost" id="copy">Copy link to this list</button></div>'
      :'<p class="note">Tap the heart on any place, or open one and choose a month, to start your list.</p>')+
@@ -530,6 +563,9 @@ $("#wish").addEventListener("click",function(e){
   else if(b.id==="copy"){ var u=shareUrl();
     (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast("Link copied");},function(){ window.prompt("Copy this link",u); }); }
 });
+$("#wish").addEventListener("change",function(e){ var sl=e.target.closest("select[data-mi]"); if(!sl) return;
+  var i=+sl.dataset.mi, p=S.picks[i], m=+sl.value; if(pickIdx(p.id,m)>=0){ S.picks.splice(i,1); } else p.m=m;
+  save(); renderAll(); renderWish(); toast(BY[p.id].name+" set to "+MONF[m]); });
 $("#wish").addEventListener("input",function(e){ if(e.target.id==="nm"){ S.name=e.target.value.trim(); save(); renderGroup(); $("#wa").href="https://wa.me/?text="+encodeURIComponent(shareText()); } });
 
 /* ---------- group view: everyone's lists together ---------- */
@@ -709,8 +745,8 @@ function renderAll(){
 var mqD=window.matchMedia("(min-width:900px)");
 function syncFilters(){ var st=document.querySelector(".p-style"); if(mqD.matches){ $("#filters").open=true; document.querySelector(".controls").prepend(st); } else { document.querySelector(".panel").prepend(st); } }
 if(mqD.addEventListener) mqD.addEventListener("change",syncFilters); syncFilters();
-["sheet","wish"].forEach(function(id){ var el=$("#"+id);
-  new MutationObserver(function(){ document.documentElement.classList.toggle("lock", $("#sheet").open||$("#wish").open); }).observe(el,{attributes:true,attributeFilter:["open"]}); });
+["sheet","wish","mpick"].forEach(function(id){ var el=$("#"+id);
+  new MutationObserver(function(){ document.documentElement.classList.toggle("lock", $("#sheet").open||$("#wish").open||$("#mpick").open); }).observe(el,{attributes:true,attributeFilter:["open"]}); });
 buildControls(); readShared(); renderAll(); size();
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(draw);
 intro();
