@@ -164,6 +164,70 @@ input[type=range]:focus-visible::-moz-range-thumb{outline:3px solid var(--gold);
 .empty{background:var(--card);border-radius:var(--r-m);padding:28px 20px;text-align:center;color:var(--ink-2)}
 .empty button{color:var(--cobalt);font-weight:700;text-decoration:underline}
 
+main{display:flex;flex-direction:column}
+main.v-deck .panel{order:5;margin-top:22px} main.v-deck .count{display:none}
+.fine{order:10}
+.views{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#DDE1F6;border-radius:999px;padding:4px;margin-bottom:16px;align-self:center;width:min(100%,420px)}
+.views button{min-height:44px;border-radius:999px;font-weight:700;font-size:.95rem;color:var(--ink-2)}
+.views button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 2px 8px -3px rgba(23,27,94,.35)}
+/* boarding pass */
+.p-route{display:flex;align-items:center;gap:8px;padding-right:60px;font-size:.8rem;color:var(--ink-2);min-height:22px}
+.p-route b{font-weight:800;letter-spacing:.08em;color:var(--ink);font-size:.86rem}
+.p-route i{flex:0 1 54px;height:0;border-top:2px dashed var(--skip);position:relative}
+.p-route i::after{content:"✈";position:absolute;left:50%;top:-11px;transform:translateX(-50%);font-style:normal;font-size:.85rem;color:var(--cobalt);background:var(--card);padding:0 3px}
+.p-route em{font-style:normal;margin-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pass .p-foot{position:relative;border-top:2px dashed var(--line);margin:0 -18px;padding:14px 18px 0}
+.pass .p-foot::before,.pass .p-foot::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--paper)}
+.pass .p-foot::before{left:-11px} .pass .p-foot::after{right:-11px}
+.pass .price small{display:block;margin-top:2px}
+.stamp{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:800;padding:5px 10px;border-radius:8px;border:2px solid currentColor;transform:rotate(-4deg);white-space:nowrap}
+.stamp.b-none{background:none;color:#0E8A4D} .stamp.b-online{background:none;color:#3B4CE0} .stamp.b-embassy{background:none;color:#C26E0C}
+/* swipe deck */
+.deck{display:grid;gap:14px;justify-items:center;width:min(100%,440px);align-self:center}
+.dk-prog{display:flex;align-items:center;gap:10px;width:100%;font-size:.86rem;font-weight:700;color:var(--ink-2)}
+.dk-prog i{flex:1;height:6px;border-radius:3px;background:#DDE1F6;overflow:hidden}
+.dk-prog i b{display:block;height:100%;background:var(--cobalt);border-radius:3px;transition:width .3s}
+body.deck-on .bar{display:none}
+.dk-wl{flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:999px;background:var(--rose);color:#fff;font-weight:800;font-size:.86rem}
+.dk-stack{position:relative;width:100%}
+.dk-stack::before,.dk-stack::after{content:"";position:absolute;left:14px;right:14px;top:10px;bottom:-8px;border-radius:var(--r-l);background:#fff;opacity:.6;z-index:0}
+.dk-stack::after{left:28px;right:28px;bottom:-15px;opacity:.35}
+.dk-card{position:relative;z-index:1;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform}
+.dk-card:hover{outline-color:transparent}
+.dk-card.anim{transition:transform .28s ease-out,opacity .28s}
+.dk-card .open{cursor:inherit;padding:20px 20px 18px;gap:16px}
+.dk-card .flag{width:60px;height:60px;font-size:2rem} .dk-card .p-name{font-size:1.6rem} .dk-card .p-line{font-size:1rem}
+.dk-card .pass-foot-fix{display:none}
+.dk-card .p-foot{margin:0 -20px;padding:14px 20px 0}
+.dk-card .p-hi span{-webkit-line-clamp:4}
+.dk-todo{margin:0;padding-left:1.1em;display:grid;gap:3px;font-size:.92rem;color:var(--ink)}
+.dk-tag{position:absolute;top:22px;z-index:3;font-weight:800;font-size:1.2rem;padding:6px 14px;border-radius:10px;border:3px solid currentColor;opacity:0;pointer-events:none;background:rgba(255,255,255,.9)}
+.dk-tag.yes{left:18px;color:var(--rose);transform:rotate(-10deg)} .dk-tag.no{right:18px;color:var(--ink-2);transform:rotate(10deg)}
+.dk-btns{display:grid;grid-template-columns:1fr auto 1.4fr;gap:10px;width:100%;margin-top:8px}
+.dk-btns button{min-height:56px;border-radius:999px;font-weight:800;font-size:1rem}
+.dk-skip{background:var(--card);color:var(--ink-2);box-shadow:inset 0 0 0 2px var(--line)}
+.dk-info{background:var(--card);color:var(--ink);padding:0 18px;box-shadow:inset 0 0 0 2px var(--line)}
+.dk-want{background:var(--rose);color:#fff;box-shadow:0 10px 22px -10px rgba(194,18,90,.7)}
+.dk-hint{font-size:.84rem;color:var(--ink-2);text-align:center}
+.dk-end{background:var(--card);border-radius:var(--r-l);padding:30px 22px;text-align:center;display:grid;gap:12px;width:100%}
+.dk-end h2{font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
+.dk-end p{color:var(--ink-2)}
+/* calendar wall */
+.cal{display:grid;gap:12px}
+.cm{background:var(--card);border-radius:var(--r-m);padding:14px 14px 10px;outline:2px solid transparent;scroll-margin-top:84px}
+.cm.cur{outline-color:var(--gold)}
+.cm h3{display:flex;justify-content:space-between;align-items:baseline;font-size:1.2rem;font-weight:800;letter-spacing:-.01em;margin-bottom:6px}
+.cm h3 small{font-size:.8rem;font-weight:600;color:var(--ink-2)}
+.cr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;min-height:46px;padding:4px 6px;border-radius:10px}
+.cr:hover{background:var(--paper)}
+.cr .f{font-size:1.25rem} .cr b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr span:last-child{font-size:.88rem;color:var(--ink-2);font-weight:600;white-space:nowrap}
+.cr.pk b::after{content:" ♥";color:var(--rose)}
+.cr.pk{background:#FFE9F1}
+.cm details summary{list-style:none;cursor:pointer;min-height:40px;display:flex;align-items:center;padding:0 6px;font-weight:700;font-size:.88rem;color:var(--cobalt)}
+.cm details summary::-webkit-details-marker{display:none}
+.cm details[open] summary{display:none}
+.cm .more{font-size:.82rem;color:var(--ink-2);padding:6px}
 .fine{margin-top:36px;font-size:.88rem;color:var(--ink-2);display:grid;gap:8px;background:var(--card);border-radius:var(--r-l);padding:18px 20px}
 .fine p{max-width:78ch}
 .fine strong{color:var(--ink)}
@@ -263,12 +327,15 @@ tr.tot td{border-bottom:0;font-size:1.18rem;font-weight:800;padding-top:12px}
   .sh-head::before{display:none}
   .globe-wrap{width:min(100%,560px)}
   .list{grid-template-columns:1fr 1fr;gap:16px}
+  .cal{grid-template-columns:repeat(3,1fr)}
+  main.v-deck .panel{order:0;margin-top:0}
   .glist{grid-template-columns:1fr 1fr}
   dialog{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:480px;border-radius:var(--r-l) 0 0 var(--r-l)}
   @keyframes up{from{transform:translateX(40px);opacity:0}}
   .toast{bottom:40px}
 }
-@media (min-width:1240px){ .list{grid-template-columns:repeat(3,1fr)} }
+@media (min-width:1240px){ .list{grid-template-columns:repeat(3,1fr)} .cal{grid-template-columns:repeat(4,1fr)} }
+@media (max-height:740px){ .dk-todo{display:none} }
 @media (max-width:359px){
   .hero-in{padding-inline:14px} main{padding-inline:12px}
   .flag{font-size:1.6rem} .p-name{font-size:1.18rem} .price{font-size:1.25rem}
@@ -306,6 +373,11 @@ tr.tot td{border-bottom:0;font-size:1.18rem;font-weight:800;padding-top:12px}
 <main>
   <section class="shared" id="shared" hidden></section>
 
+  <div class="views" id="views" role="tablist" aria-label="How to browse">
+    <button role="tab" data-view="deck" aria-selected="false">Swipe</button>
+    <button role="tab" data-view="list" aria-selected="false">All places</button>
+    <button role="tab" data-view="cal" aria-selected="false">By month</button>
+  </div>
   <section class="panel" aria-label="Travel style and filters">
     <div class="p-style">
       <span class="p-lab" id="styleLab">How we travel</span>
@@ -329,7 +401,9 @@ tr.tot td{border-bottom:0;font-size:1.18rem;font-weight:800;padding-top:12px}
   </section>
 
   <p class="count" id="count" aria-live="polite"></p>
+  <section class="deck" id="deck" aria-label="One place at a time" hidden></section>
   <section class="list" id="list" aria-label="Destinations"></section>
+  <section class="cal" id="cal" aria-label="Best places for each month" hidden></section>
 
   <footer class="fine">
     <p><strong>How the numbers work.</strong> Each price is an estimate for two people in rupees: return flights from Mumbai, visa fees, a shared room, food, getting around and the main activities, for the number of days shown. Flights swing the most, so treat every total as give or take 15%.</p>
@@ -355,7 +429,7 @@ tr.tot td{border-bottom:0;font-size:1.18rem;font-weight:800;padding-top:12px}
 "use strict";
 var P = window.PLACES, BY = {}; P.forEach(function(d){ BY[d.id]=d; });
 var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-var MO = window.MONTHS || {}, yrOpen = false;
+var MO = window.MONTHS || {}, yrOpen = false, calJump = false;
 var MONF = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 var HOME = [72.87,19.09];
 var EASE = {none:"Visa-free", online:"Easy visa", embassy:"Embassy visa"};
@@ -366,9 +440,10 @@ var $ = function(s){ return document.querySelector(s); };
 var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- state ---------- */
-var S = { month:-1, style:1, cap:900000, ease:null, vibe:null, picks:[], name:"", others:[] };
-try { var sv = JSON.parse(localStorage.getItem("trip2027")||"null"); if(sv){ S.picks = (sv.picks||[]).filter(function(p){return BY[p.id];}); S.name = sv.name||""; S.others = (sv.others||[]).map(function(l){ return {name:String(l.name||"Friend").slice(0,24), picks:(l.picks||[]).filter(function(p){return BY[p.id]&&p.m>=0&&p.m<12;})}; }).filter(function(l){return l.picks.length;}); } } catch(e){}
-function save(){ try{ localStorage.setItem("trip2027", JSON.stringify({picks:S.picks,name:S.name,others:S.others})); }catch(e){} }
+var S = { month:-1, style:1, cap:900000, ease:null, vibe:null, picks:[], name:"", others:[], view:null, skip:{} };
+var CODE={TH:"BKK",VN:"HAN",ID:"DPS",MY:"KUL",PH:"MNL",LK:"CMB",MV:"MLE",NP:"KTM",BT:"PBH",JP:"NRT",KR:"ICN",KZ:"ALA",UZ:"TAS",GE:"TBS",TR:"IST",EG:"CAI",KE:"NBO",MU:"MRU",SC:"SEZ",IT:"FCO",GR:"ATH",CH:"ZRH",AU:"SYD",NZ:"AKL"};
+try { var sv = JSON.parse(localStorage.getItem("trip2027")||"null"); if(sv){ S.picks = (sv.picks||[]).filter(function(p){return BY[p.id];}); S.name = sv.name||""; S.view = /^(deck|list|cal)$/.test(sv.view||"")?sv.view:null; S.others = (sv.others||[]).map(function(l){ return {name:String(l.name||"Friend").slice(0,24), picks:(l.picks||[]).filter(function(p){return BY[p.id]&&p.m>=0&&p.m<12;})}; }).filter(function(l){return l.picks.length;}); } } catch(e){}
+function save(){ try{ localStorage.setItem("trip2027", JSON.stringify({picks:S.picks,name:S.name,others:S.others,view:S.view})); }catch(e){} }
 
 /* ---------- money ---------- */
 function sea(d,m){ return +d.sea[m]; }
@@ -411,7 +486,7 @@ function buildControls(){
   var mb=$("#months"), h='<button class="mbtn any" data-m="-1">Any month</button>';
   MON.forEach(function(n,i){ h+='<button class="mbtn" data-m="'+i+'" aria-label="'+MONF[i]+'">'+n+'</button>'; });
   mb.innerHTML=h;
-  mb.addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return; S.month=+b.dataset.m; renderAll(); });
+  mb.addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return; S.month=+b.dataset.m; calJump=true; renderAll(); });
   var eh=""; Object.keys(EASE).forEach(function(k){ eh+='<button class="chip" data-v="'+k+'"><span class="dot d-'+k+'" aria-hidden="true"></span>'+EASE[k]+'</button>'; });
   $("#ease").insertAdjacentHTML("beforeend",eh);
   $("#ease").addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return; S.ease = S.ease===b.dataset.v?null:b.dataset.v; renderAll(); });
@@ -432,23 +507,30 @@ function passes(d){
 
 /* ---------- list ---------- */
 var HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" stroke-linejoin="round"/></svg>';
-function renderList(){
+function getRows(){
   var rows = P.filter(passes).map(function(d){ var s=shown(d); return {d:d,m:s.m,c:s.c,r:S.month<0?2:sea(d,S.month)}; });
   rows.sort(function(a,b){ return (b.r-a.r) || (a.c.total-b.c.total); });
-  var out="";
+  return rows;
+}
+function passHTML(x,deck){
+  var d=x.d, picked=pickIdx(d.id)>=0, strip="", hm=S.month<0?x.m:S.month, hr=sea(d,hm);
+  for(var m=0;m<12;m++) strip+='<i class="s'+d.sea[m]+(m===S.month?" on":"")+'"><b></b><em>'+MON[m][0]+'</em></i>';
+  var lab = S.month<0 ? "Best value: "+MONF[hm] : MONF[hm]+": "+VERD[hr].toLowerCase();
+  return '<span class="p-route"><b>BOM</b><i></i><b>'+CODE[d.id]+'</b><em>'+esc(d.hrs.replace("about ",""))+'</em></span>'+
+    '<span class="p-top"><span class="flag" aria-hidden="true">'+d.flag+'</span><span><span class="p-name">'+esc(d.name)+'</span><span class="p-line">'+esc(d.line)+'</span></span></span>'+
+    '<span class="yrbar" aria-hidden="true">'+strip+'</span>'+
+    (MO[d.id]?'<span class="p-hi s'+hr+'"><b>'+lab+'</b><span>'+esc(MO[d.id][hm])+'</span></span>':'')+
+    (deck?'<ul class="dk-todo">'+d.todo.slice(0,3).map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+'</ul>':'')+
+    (picked?'<span class="p-when">♥ '+monthsOf(d.id).map(function(m){return MON[m];}).join(", ")+'</span>':'')+
+    '<span class="p-foot"><span class="price">'+short(x.c.total)+' <small>for two, '+d.days+' days</small></span><span class="stamp b-'+d.ease+'">'+EASE[d.ease]+'</span></span>';
+}
+function renderList(){
+  var rows=getRows(), out="";
   rows.forEach(function(x){
-    var d=x.d, picked=pickIdx(d.id)>=0, strip="", hm=S.month<0?x.m:S.month, hr=sea(d,hm);
-    for(var m=0;m<12;m++) strip+='<i class="s'+d.sea[m]+(m===S.month?" on":"")+'"><b></b><em>'+MON[m][0]+'</em></i>';
-    var lab = S.month<0 ? "Best value: "+MONF[hm] : MONF[hm]+": "+VERD[hr].toLowerCase();
-    out+='<article class="place'+(picked?" picked":"")+(S.month>=0&&x.r===0?" off":"")+'">'+
-      '<button class="open" data-id="'+d.id+'" aria-label="'+esc(d.name)+', about '+short(x.c.total)+' for two. Open details">'+
-        '<span class="p-top"><span class="flag" aria-hidden="true">'+d.flag+'</span><span><span class="p-name">'+esc(d.name)+'</span><span class="p-line">'+esc(d.line)+'</span></span></span>'+
-        '<span class="yrbar" aria-hidden="true">'+strip+'</span>'+
-        (MO[d.id]?'<span class="p-hi s'+hr+'"><b>'+lab+'</b><span>'+esc(MO[d.id][hm])+'</span></span>':'')+
-        (picked?'<span class="p-when">♥ '+monthsOf(d.id).map(function(m){return MON[m];}).join(", ")+'</span>':'')+
-        '<span class="p-foot"><span class="price">'+short(x.c.total)+' <small>for two, '+d.days+' days</small></span><span class="badge b-'+d.ease+'"><span class="dot d-'+d.ease+'"></span>'+EASE[d.ease]+'</span></span>'+
-      '</button>'+
-      '<button class="heart" data-id="'+d.id+'" data-m="'+x.m+'" aria-pressed="'+picked+'" aria-label="'+(picked?"Remove ":"Add ")+esc(d.name)+(picked?" from":" to")+' wishlist">'+HEART+'</button>'+
+    var d=x.d, picked=pickIdx(d.id)>=0;
+    out+='<article class="place pass'+(picked?" picked":"")+(S.month>=0&&x.r===0?" off":"")+'">'+
+      '<button class="open" data-id="'+d.id+'" aria-label="'+esc(d.name)+', about '+short(x.c.total)+' for two. Open details">'+passHTML(x)+'</button>'+
+      '<button class="heart" data-id="'+d.id+'" data-m="'+x.m+'" aria-pressed="'+picked+'" aria-label="'+(picked?"Change months for ":"Add ")+esc(d.name)+(picked?"":" to wishlist")+'">'+HEART+'</button>'+
     '</article>';
   });
   if(!rows.length) out='<div class="empty"><p>Nothing fits those filters.</p><p><button id="reset">Clear the filters</button></p></div>';
@@ -465,9 +547,10 @@ $("#list").addEventListener("click",function(e){
 
 /* ---------- detail sheet ---------- */
 var openId=null, sheetM=0;
-function openSheet(id){
+function openSheet(id,fm){
   openId=id; var d=BY[id], i=pickIdx(id);
   sheetM = i>=0 ? S.picks[i].m : (S.month>=0?S.month:bestMonth(d,S.style));
+  if(fm!=null) sheetM=fm;
   renderSheet(); var dl=$("#sheet"); if(!dl.open) dl.showModal();
   flyTo(d);
 }
@@ -504,6 +587,75 @@ $("#sheet").addEventListener("click",function(e){
   if(e.target.closest("#pick")){ togglePick(openId,sheetM); renderSheet(); }
 });
 $("#sheet").addEventListener("close",function(){ openId=null; sel=null; draw(); });
+
+/* ---------- swipe deck ---------- */
+function deckQueue(){ return getRows().filter(function(x){ return !S.skip[x.d.id] && pickIdx(x.d.id)<0; }); }
+function renderDeck(){
+  var all=getRows(), q=deckQueue(), el=$("#deck"), done=all.length-q.length;
+  if(!all.length){ el.innerHTML='<div class="dk-end"><h2>Nothing fits those filters</h2><p>Loosen the filters below to see places again.</p></div>'; return; }
+  if(!q.length){
+    var np=S.picks.length, sk=all.filter(function(x){return S.skip[x.d.id];}).length;
+    el.innerHTML='<div class="dk-end"><h2>That\'s all '+all.length+'</h2><p>'+(np?"You picked "+np+(np===1?" trip":" trips")+". Check the months, then send the list.":"You haven't picked any yet.")+'</p>'+
+      (np?'<button class="pickbtn" id="dkWish">♥ Open wishlist</button>':'')+
+      (sk?'<button class="ghost" id="dkAgain">Go through the '+sk+' skipped again</button>':'')+
+      '<button class="linkbtn" id="dkList">See all places as a list</button></div>';
+    return;
+  }
+  var x=q[0];
+  el.innerHTML='<div class="dk-prog"><span>'+(done+1)+' of '+all.length+'</span><i><b style="width:'+(done/all.length*100)+'%"></b></i>'+(S.picks.length?'<button class="dk-wl" id="dkWish" aria-label="Open wishlist, '+S.picks.length+' picks">♥ '+S.picks.length+'</button>':'')+'</div>'+
+    '<div class="dk-stack"><article class="place pass dk-card" id="dkCard" data-id="'+x.d.id+'" data-m="'+x.m+'" aria-label="'+esc(x.d.name)+'">'+
+      '<span class="dk-tag yes" aria-hidden="true">Want to go</span><span class="dk-tag no" aria-hidden="true">Skip</span>'+
+      '<div class="open">'+passHTML(x,true)+'</div></article></div>'+
+    '<div class="dk-btns"><button class="dk-skip" id="dkSkip">Skip</button><button class="dk-info" id="dkInfo">Details</button><button class="dk-want" id="dkWant">♥ Want to go</button></div>'+
+    '<p class="dk-hint">Swipe right if you want to go, left to skip.</p>';
+  bindSwipe($("#dkCard"));
+}
+var deckPending=null;
+function deckFly(dir,then){ var c=$("#dkCard"); if(!c||reduce){ then(); return; } c.classList.add("anim"); c.style.transform="translateX("+(dir*520)+"px) rotate("+(dir*18)+"deg)"; c.style.opacity="0"; setTimeout(then,240); }
+function deckSkip(){ var c=$("#dkCard"); if(!c) return; var id=c.dataset.id; deckFly(-1,function(){ S.skip[id]=1; renderDeck(); }); }
+function deckWant(){ var c=$("#dkCard"); if(!c) return; deckPending=c.dataset.id; c.classList.add("anim"); c.style.transform=""; openPick(c.dataset.id,+c.dataset.m); }
+function bindSwipe(c){
+  var st=null, yes=c.querySelector(".yes"), no=c.querySelector(".no");
+  c.addEventListener("pointerdown",function(e){ if(e.button) return; st={x:e.clientX,y:e.clientY,dx:0,lock:0}; c.classList.remove("anim"); });
+  c.addEventListener("pointermove",function(e){ if(!st) return; var dx=e.clientX-st.x, dy=e.clientY-st.y;
+    if(!st.lock){ if(Math.abs(dx)<8&&Math.abs(dy)<8) return; st.lock=Math.abs(dx)>Math.abs(dy)?1:2; if(st.lock===1){ try{c.setPointerCapture(e.pointerId);}catch(_){} } }
+    if(st.lock!==1) return; st.dx=dx; c.style.transform="translateX("+dx+"px) rotate("+(dx/22)+"deg)"; yes.style.opacity=Math.max(0,Math.min(1,dx/90)); no.style.opacity=Math.max(0,Math.min(1,-dx/90)); });
+  function end(){ if(!st) return; var dx=st.dx; st=null; yes.style.opacity=no.style.opacity=0;
+    if(dx>90) deckWant(); else if(dx<-90) deckSkip(); else { c.classList.add("anim"); c.style.transform=""; } }
+  c.addEventListener("pointerup",end); c.addEventListener("pointercancel",end);
+}
+$("#deck").addEventListener("click",function(e){
+  if(e.target.closest("#dkSkip")) deckSkip();
+  else if(e.target.closest("#dkWant")) deckWant();
+  else if(e.target.closest("#dkInfo")){ var c=$("#dkCard"); openSheet(c.dataset.id); }
+  else if(e.target.closest("#dkWish")) openWish();
+  else if(e.target.closest("#dkAgain")){ S.skip={}; renderDeck(); }
+  else if(e.target.closest("#dkList")) setView("list");
+});
+$("#mpick").addEventListener("close",function(){ deckPending=null; if(S.view==="deck") renderDeck(); });
+
+/* ---------- calendar wall ---------- */
+function renderCal(){
+  var ps=P.filter(passes), out="";
+  for(var m=0;m<12;m++){
+    var best=ps.filter(function(d){return sea(d,m)===2;}).map(function(d){return {d:d,t:cost(d,m,S.style).total,pk:pickIdx(d.id,m)>=0};});
+    var picksHere=ps.filter(function(d){return sea(d,m)<2 && pickIdx(d.id,m)>=0;}).map(function(d){return {d:d,t:cost(d,m,S.style).total,pk:true};});
+    best.sort(function(a,b){ return (b.pk-a.pk)||(a.t-b.t); }); best=picksHere.concat(best);
+    var fine=ps.filter(function(d){return sea(d,m)===1;}).length;
+    var row=function(x){ return '<button class="cr'+(x.pk?" pk":"")+'" data-id="'+x.d.id+'" data-m="'+m+'"><span class="f" aria-hidden="true">'+x.d.flag+'</span><b>'+esc(x.d.name)+'</b><span>'+short(x.t).replace(" lakh","L")+'</span></button>'; };
+    var head=best.slice(0,6).map(row).join(""), rest=best.slice(6).map(row).join("");
+    out+='<section class="cm'+(m===S.month?" cur":"")+'" id="cm'+m+'"><h3>'+MONF[m]+'<small>'+best.length+' at their best</small></h3>'+
+      (best.length?head:'<p class="more">Nowhere on the list peaks this month.</p>')+
+      (rest?'<details><summary>Show '+(best.length-6)+' more</summary>'+rest+'</details>':'')+
+      (fine?'<p class="more">'+fine+' more are fine this month.</p>':'')+'</section>';
+  }
+  $("#cal").innerHTML=out;
+}
+$("#cal").addEventListener("click",function(e){ var r=e.target.closest(".cr"); if(r) openSheet(r.dataset.id,+r.dataset.m); });
+
+/* ---------- views ---------- */
+function setView(v){ S.view=v; save(); renderAll(); }
+$("#views").addEventListener("click",function(e){ var b=e.target.closest("button"); if(b) setView(b.dataset.view); });
 
 /* ---------- month picker (from the heart) ---------- */
 var pickId=null, pickM=0;
@@ -738,7 +890,12 @@ function renderAll(){
   $("#legend").innerHTML = S.month<0
     ? '<span><i class="lg-best"></i>A place we could go</span><span><i class="lg-pick"></i>On the wishlist</span><span>Pick a month below to see what is in season</span>'
     : '<span><i class="lg-best"></i>Best in '+MONF[S.month]+'</span><span><i class="lg-fine"></i>Fine</span><span><i class="lg-skip"></i>Skip</span><span><i class="lg-pick"></i>On the wishlist</span>';
+  var v=S.view; $("#deck").hidden=v!=="deck"; $("#list").hidden=v!=="list"; $("#cal").hidden=v!=="cal";
+  document.querySelector("main").className="v-"+v; document.body.classList.toggle("deck-on",v==="deck");
+  document.querySelectorAll("#views button").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.view===v); });
+  if(v==="deck"){ if(!$("#mpick").open) renderDeck(); } else if(v==="cal"){ renderCal(); if(S.month>=0 && calJump){ calJump=false; var cmEl=$("#cm"+S.month); if(cmEl) cmEl.scrollIntoView({block:"start",behavior:reduce?"auto":"smooth"}); } } 
   renderList(); renderGroup();
+  if(v==="cal") $("#count").innerHTML="<b>By month</b>where each place is at its best. Tap one to see that month.";
   var n=S.picks.length; $("#bar").classList.toggle("show",n>0); $("#barCount").textContent="♥ "+n+(n===1?" pick":" picks");
   draw();
 }
@@ -747,6 +904,7 @@ function syncFilters(){ var st=document.querySelector(".p-style"); if(mqD.matche
 if(mqD.addEventListener) mqD.addEventListener("change",syncFilters); syncFilters();
 ["sheet","wish","mpick"].forEach(function(id){ var el=$("#"+id);
   new MutationObserver(function(){ document.documentElement.classList.toggle("lock", $("#sheet").open||$("#wish").open||$("#mpick").open); }).observe(el,{attributes:true,attributeFilter:["open"]}); });
+if(!S.view) S.view = window.matchMedia("(min-width:900px)").matches ? "list" : "deck";
 buildControls(); readShared(); renderAll(); size();
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(draw);
 intro();
