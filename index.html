@@ -177,6 +177,24 @@ td small{display:block;color:var(--ink-2);font-size:.82rem;font-weight:400}
 tr.tot td{border-bottom:0;font-size:1.18rem;font-weight:800;padding-top:12px}
 .note{background:var(--paper);border-radius:var(--r-s);padding:12px 14px;font-size:.95rem}
 .todo{margin:0;padding-left:1.15em;display:grid;gap:4px}
+.special{border-radius:var(--r-m);padding:14px 16px;display:grid;gap:4px;background:#FFF1CC}
+.special.s1{background:#FFF9E8} .special.s0{background:#EEF0F8}
+.special h3{margin:0;font-size:1rem}
+.special p{font-size:1.02rem;line-height:1.45}
+.special small{color:var(--ink-2);font-size:.82rem;font-weight:600}
+.yr>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:800;font-size:1.05rem}
+.yr>summary::-webkit-details-marker{display:none}
+.yr>summary::after{content:"";width:8px;height:8px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg);transition:transform .2s;margin-right:6px}
+.yr[open]>summary::after{transform:rotate(225deg)}
+.yrl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px}
+.yrl li{display:grid;grid-template-columns:42px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.93rem;line-height:1.4}
+.yrl li:last-child{border-bottom:0}
+.yrl b{font-size:.86rem;padding-top:1px}
+.yrl b i{display:block;width:26px;height:6px;border-radius:3px;margin-top:5px;background:var(--skip)}
+.yrl .s2 b i{background:var(--gold)} .yrl .s1 b i{background:var(--gold-pale)}
+.yrl li.cur{background:var(--paper);border-radius:var(--r-s);padding-inline:8px;margin-inline:-8px;border-bottom-color:transparent}
+.p-hi{font-size:.9rem;color:var(--ink-2);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.p-hi b{color:var(--ink);font-weight:700}
 .wl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .wl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--paper);border-radius:var(--r-s);padding:10px 12px}
 .wl .n{width:26px;height:26px;border-radius:50%;background:var(--rose);color:#fff;font-weight:800;font-size:.85rem;display:grid;place-items:center}
@@ -270,6 +288,7 @@ tr.tot td{border-bottom:0;font-size:1.18rem;font-weight:800;padding-top:12px}
 
   <footer class="fine">
     <p><strong>How the numbers work.</strong> Each price is an estimate for two people in rupees: return flights from Mumbai, visa fees, a shared room, food, getting around and the main activities, for the number of days shown. Flights swing the most, so treat every total as give or take 15%.</p>
+    <p>Festival dates in "What's special" are 2027 dates checked in December 2026. Ones that follow the moon can still shift by a day, and "usually" means the 2027 date isn't announced yet.</p>
     <p>Visa rules were checked on 3 December 2026 and they change often. Confirm on the official embassy or immigration site before booking anything.</p>
   </footer>
 </main>
@@ -284,11 +303,13 @@ tr.tot td{border-bottom:0;font-size:1.18rem;font-weight:800;padding-top:12px}
 <script src="assets/topojson-client.min.js"></script>
 <script src="assets/world.js"></script>
 <script src="assets/data.js"></script>
+<script src="assets/months.js"></script>
 <script>
 (function(){
 "use strict";
 var P = window.PLACES, BY = {}; P.forEach(function(d){ BY[d.id]=d; });
 var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var MO = window.MONTHS || {}, yrOpen = false;
 var MONF = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 var HOME = [72.87,19.09];
 var EASE = {none:"No visa needed", online:"Online or on arrival", embassy:"Full application"};
@@ -377,6 +398,7 @@ function renderList(){
         '<span class="strip-l" aria-hidden="true"><i>J</i><i>F</i><i>M</i><i>A</i><i>M</i><i>J</i><i>J</i><i>A</i><i>S</i><i>O</i><i>N</i><i>D</i></span>'+
         '<span class="p-meta"><span class="price">'+short(x.c.total)+' <small>for two, '+d.days+' days</small></span></span>'+
         '<span class="p-meta"><span class="badge b-'+d.ease+'">'+EASE_S[d.ease]+'</span>'+when+'</span>'+
+        (MO[d.id]?'<span class="p-hi"><b>'+(S.month<0?MONF[x.m]:MON[S.month])+':</b> '+esc(MO[d.id][S.month<0?x.m:S.month])+'</span>':'')+
       '</button>'+
       '<button class="heart" data-id="'+d.id+'" data-m="'+x.m+'" aria-pressed="'+picked+'" aria-label="'+(picked?"Remove ":"Add ")+esc(d.name)+(picked?" from":" to")+' wishlist">'+HEART+'</button>'+
     '</article>';
@@ -416,6 +438,7 @@ function renderSheet(){
    '<div class="sh-head"><div><h2 id="shName">'+d.flag+' '+esc(d.name)+'</h2><p>'+esc(d.line)+'</p></div><button class="x" data-close aria-label="Close">×</button></div>'+
    '<div class="sh-body">'+
     '<section><h3>Pick a month</h3><div class="mgrid">'+grid+'</div></section>'+
+    (MO[d.id]?'<section class="special s'+sea(d,sheetM)+'" aria-live="polite"><small>'+VERD[sea(d,sheetM)]+'</small><h3>What\'s special in '+MONF[sheetM]+'</h3><p>'+esc(MO[d.id][sheetM])+'</p></section>':'')+
     '<button class="pickbtn'+(isP?" is":"")+'" id="pick">'+(isP?"♥ On your wishlist for "+MONF[sheetM]+". Tap to remove":"♥ Add "+esc(d.name)+" in "+MONF[sheetM]+" to wishlist")+'</button>'+
     '<section><h3>'+MONF[sheetM]+', '+d.days+' days, '+(S.style?"comfortable":"lean")+'</h3><table>'+
       '<tr><td>Flights from Mumbai<small>'+rs(lo)+' to '+rs(hi)+' each, return. '+esc(d.hrs[0].toUpperCase()+d.hrs.slice(1))+' each way</small></td><td>'+rs(c.fl*2)+'</td></tr>'+
@@ -425,9 +448,11 @@ function renderSheet(){
       '<tr class="tot"><td>For the two of us</td><td>'+rs(c.total)+'</td></tr></table></section>'+
     '<section><h3>'+EASE_S[d.ease]+'</h3><p class="note">'+esc(d.visaNote)+'</p></section>'+
     '<section><h3>What we would do</h3><ul class="todo">'+d.todo.map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+'</ul></section>'+
+    (MO[d.id]?'<details class="yr"'+(yrOpen?' open':'')+'><summary>Month by month</summary><ul class="yrl">'+MO[d.id].map(function(t,m){ return '<li class="s'+sea(d,m)+(m===sheetM?' cur':'')+'"><b>'+MON[m]+'<i></i></b><span>'+esc(t)+'</span></li>'; }).join("")+'</ul></details>':'')+
     '<p class="note">'+esc(d.note)+'</p>'+
    '</div>';
 }
+$("#sheet").addEventListener("toggle",function(e){ if(e.target.classList&&e.target.classList.contains("yr")) yrOpen=e.target.open; },true);
 $("#sheet").addEventListener("click",function(e){
   if(e.target===this||e.target.closest("[data-close]")){ this.close(); return; }
   var mc=e.target.closest(".mcell"); if(mc){ sheetM=+mc.dataset.m; renderSheet(); return; }
